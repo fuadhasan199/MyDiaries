@@ -18,4 +18,4 @@ import { InferSchemaType, model, models, Schema } from "mongoose";
  ) 
 
 export type IUser = InferSchemaType<typeof userSchema>;
-export default models.user ?? model("user", userSchema);
+export default models.User ?? model("User", userSchema);
