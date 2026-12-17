@@ -2,7 +2,7 @@ import NextAuth from "next-auth";
 import { authConfig } from "./auth.config";
 import Credentials from "next-auth/providers/credentials";
 import { connectDB } from "./lib/db";
-import user from "./models/user";
+import user from "./models/User";
 import bcrypt from "bcryptjs";
 
 
