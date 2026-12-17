@@ -14,7 +14,7 @@ const cached = (globalWithMongoose._mongoose ??= { conn: null, promise: null });
 
 export async function connectDB() {
   if (cached.conn) return cached.conn;
-  cached.promise ??= mongoose.connect(MONGODB_URI, { bufferCommands: false });
+  cached.promise ??= mongoose.connect(MONGODB_URI, { bufferCommands: false , dbName:"diaries"}).then((mongoose) => mongoose);
   cached.conn = await cached.promise;
   return cached.conn;
 }
