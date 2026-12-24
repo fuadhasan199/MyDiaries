@@ -1,6 +1,4 @@
-New file: src/controllers/diary.controller.ts
 
-ts
 import { isValidObjectId } from "mongoose";
 import { connectDB } from "@/lib/db";
 import Diary from "@/models/diary";
