@@ -4,8 +4,9 @@ import { useEditor, EditorContent } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import TextAlign from "@tiptap/extension-text-align";
 import Highlight from "@tiptap/extension-highlight";
+import { useSyncExternalStore } from "react";
 
-export default function RichEditor({
+function EditorInner({
   value,
   onChange,
 }: {
@@ -60,7 +61,19 @@ export default function RichEditor({
           </button>
         ))}
       </div>
-      <EditorContent editor={editor} />
+      <EditorContent editor={editor} /> 
+      
     </div>
   );
+}
+const subscribe = () => () => {};
+
+export default function RichEditor(props: {
+  value: string;
+  onChange: (html: string) => void;
+}) {
+  // server এ false, browser এ true, তাই useEditor server এ চলে না
+  const mounted = useSyncExternalStore(subscribe, () => true, () => false);
+  if (!mounted) return <div className="skeleton h-64 w-full" />;
+  return <EditorInner {...props} />;
 }

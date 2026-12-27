@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import RichEditor from "./RichEditor";
+import Image from "next/image";
 
 
 export default function DiaryForm({ id }: { id?: string }) {
@@ -15,6 +16,8 @@ export default function DiaryForm({ id }: { id?: string }) {
   const [category, setCategory] = useState("General");
   const [tags, setTags] = useState("");
   const [content, setContent] = useState("");
+  const [images, setImages] = useState<string[]>([]);
+  const [uploading, setUploading] = useState(false);
 
   useEffect(() => {
     if (!id) return;
@@ -27,9 +30,37 @@ export default function DiaryForm({ id }: { id?: string }) {
       setCategory(diary.category);
       setTags(diary.tags.join(", "));
       setContent(diary.content);
+      setImages(diary.images ?? []);
       setReady(true);
     })();
-  }, [id, router]);
+  }, [id, router]); 
+
+ 
+async function onPick(e: React.ChangeEvent<HTMLInputElement>) {
+  const files = Array.from(e.target.files ?? []);
+  e.target.value = "";
+  if (!files.length) return;
+  if (images.length + files.length > 10) return setError("Max 10 images");
+  setError("");
+  setUploading(true);
+  for (const file of files) {
+    const fd = new FormData();
+    fd.append("image", file);
+    const res = await fetch("/api/upload", { method: "POST", body: fd });
+    const d = await res.json();
+    if (!res.ok) {
+      setError(d.error ?? "Upload failed");
+      break;
+    }
+    setImages((prev) => [...prev, d.url]);
+  }
+  setUploading(false);
+}
+
+
+
+
+
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -64,7 +95,29 @@ export default function DiaryForm({ id }: { id?: string }) {
         <input value={category} onChange={(e) => setCategory(e.target.value)} placeholder="Category" className="input input-bordered w-full" />
         <input value={tags} onChange={(e) => setTags(e.target.value)} placeholder="Tags (comma separated)" className="input input-bordered w-full" />
       </div>
-      <RichEditor value={content} onChange={setContent} />
+      <RichEditor value={content} onChange={setContent} /> 
+
+<div className="space-y-2">
+  <label className="btn btn-outline btn-sm">
+    {uploading ? <span className="loading loading-spinner loading-xs" /> : "+ Add images"}
+    <input type="file" accept="image/jpeg,image/png,image/webp" multiple hidden disabled={uploading} onChange={onPick} />
+  </label>
+  <div className="flex flex-wrap gap-2">
+    {images.map((url) => (
+      <div key={url} className="relative">
+        <Image  src={url} height={80} width={80} alt="" className="object-cover rounded" />
+        <button
+          type="button"
+          className="btn btn-circle btn-xs btn-error absolute -top-2 -right-2"
+          onClick={() => setImages(images.filter((u) => u !== url))}
+        >
+          ✕
+        </button>
+      </div>
+    ))}
+  </div>
+</div>
+
       {error && <p className="text-error text-sm">{error}</p>}
       <button className="btn btn-primary" disabled={saving}>
         {saving ? <span className="loading loading-spinner" /> : "Save"}

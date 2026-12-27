@@ -4,8 +4,9 @@ import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
 import DOMPurify from "isomorphic-dompurify";
+import Image from "next/image";
 
-type Diary = { title: string; content: string; date: string; category: string; tags: string[] };
+type Diary = { title: string; content: string; date: string; category: string; tags: string[]; images: string[]; };
 
 export default function ViewDiaryPage() {
   const { id } = useParams<{ id: string }>();
@@ -38,7 +39,15 @@ export default function ViewDiaryPage() {
       <div
         className="prose max-w-none"
         dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(diary.content) }}
-      />
+      /> 
+
+        {diary.images.length > 0 && (
+  <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+    {diary.images.map((u) => (
+      <Image height={80} width={80} key={u} src={u} alt="" className="rounded w-full" />
+    ))}
+  </div>
+)}
     </article>
   );
 }
