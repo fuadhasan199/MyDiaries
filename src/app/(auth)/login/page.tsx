@@ -102,7 +102,7 @@ export default function LoginPage() {
           {/* Register */}
           <div className="text-center text-sm pt-2">
             <span className="text-base-content/60">
-              `Don't have an account?``
+              `Don't have an account?`
             </span>{" "}
             <Link
               href="/register"
@@ -115,7 +115,7 @@ export default function LoginPage() {
 
         {/* Footer */}
         <p className="text-center text-xs text-base-content/40 mt-6">
-          © {new Date().getFullYear()} MyDiaries. All rights reserved.
+          © 2027 MyDiaries. All rights reserved.
         </p>
 
       </div>

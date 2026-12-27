@@ -10,7 +10,7 @@ import z from "zod";
     password: z.string().min(8).max(72),
     confirmPassword: z.string(),
     
-    whatsappNumber: z.string().regex(/^8801\d{9}$/).optional().or(z.literal("")),
+    whatsappNumber: z.string().regex(/^01\d{9}$/).optional().or(z.literal("")),
  }) 
  .refine((d)=>d.password ===d.confirmPassword,{
       path:["confirmPassword"],

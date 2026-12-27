@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import RichEditor from "./RichEditor";
 
+
 export default function DiaryForm({ id }: { id?: string }) {
   const router = useRouter();
   const [ready, setReady] = useState(!id);

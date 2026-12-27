@@ -20,6 +20,7 @@ export default function RichEditor({
     ],
     content: value,
     immediatelyRender: false,
+      shouldRerenderOnTransaction: true,
     editorProps: { attributes: { class: "prose max-w-none min-h-64 p-4 focus:outline-none" } },
     onUpdate: ({ editor }) => onChange(editor.getHTML()),
   });
