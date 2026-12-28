@@ -12,8 +12,12 @@ const nextConfig: NextConfig = {
       "*.css": {
         loaders: ["@tailwindcss/turbopack"],
         as: "*.css",
-      },
+      }, 
+      
     },
+  }, 
+   images: {
+    remotePatterns: [{ protocol: "https", hostname: "i.ibb.co" }],
   },
 };
 

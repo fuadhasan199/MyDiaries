@@ -72,6 +72,7 @@ async function onPick(e: React.ChangeEvent<HTMLInputElement>) {
       body: JSON.stringify({
         title,
         content,
+        images,
         category,
         date: date || undefined,
         tags: tags.split(",").map((t) => t.trim()).filter(Boolean),
