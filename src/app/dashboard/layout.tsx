@@ -24,7 +24,9 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         <label htmlFor="app-drawer" aria-label="close sidebar" className="drawer-overlay" />
         <aside className="w-64 min-h-full bg-base-100 border-r border-base-300">
           <div className="p-4 text-xl font-bold">MyDiaries</div>
-          <Sidebar />
+            <Suspense fallback={<span className="loading loading-spinner" />}>
+           <Sidebar /> 
+           </Suspense>
         </aside>
       </div>
     </div>
