@@ -25,16 +25,21 @@ export default function AiAssistant({ note }: { note: NoteInput }) {
     } else {
       navigator.clipboard.writeText(prompt).catch(() => {});
       window.open(CHATGPT, "_blank", "noopener,noreferrer");
-      setMsg("Note বড়, তাই prompt copy হয়েছে। ChatGPT তে Ctrl+V দিয়ে Send চাপো।");
+      setMsg("Note বড়, তাই prompt copy হয়েছে। ChatGPT তে Paste দিয়ে Send চাপো।");
     }
   }
 
-  function openGemini() {
-    const prompt = buildPrompt(feature, note);
-    navigator.clipboard.writeText(prompt).catch(() => {});
+ async function openGemini() {
+  const prompt = buildPrompt(feature, note);
+  try {
+    await navigator.clipboard.writeText(prompt);
     window.open(GEMINI, "_blank", "noopener,noreferrer");
-    setMsg("Prompt copy হয়েছে। Gemini তে box এ Ctrl+V দিয়ে Send চাপো।");
+    setMsg("Prompt copy হয়েছে। Gemini তে box এ paste দিয়ে Send চাপো।");
+  } catch {
+    window.open(GEMINI, "_blank", "noopener,noreferrer");
+    setMsg("Copy হয়নি। 'Copy Prompt' button চাপো, তারপর Gemini তে paste করো।");
   }
+}
 
   return (
     <section className="card bg-base-100 shadow mt-8">
