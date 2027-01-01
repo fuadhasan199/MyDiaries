@@ -2,17 +2,18 @@
 
 import { AuthError } from "next-auth";
 import { signIn, signOut } from "@/auth";
+import { issueLoginOtp } from "@/services/otp.service";
 
-export async function loginAction(_prev: string | undefined, formData: FormData) {
+export async function requestOtpAction(identifier: string, password: string) {
+  return issueLoginOtp(identifier, password);
+}
+
+export async function loginAction(identifier: string, otp: string) {
   try {
-    await signIn("credentials", {
-      identifier: formData.get("identifier"),
-      password: formData.get("password"),
-      redirectTo: "/dashboard",
-    });
+    await signIn("credentials", { identifier, otp, redirectTo: "/dashboard" });
   } catch (e) {
-    if (e instanceof AuthError) return "Invalid credentials";
-    throw e; // redirect error must be rethrown
+    if (e instanceof AuthError) return "Code ভুল বা মেয়াদ শেষ";
+    throw e; // redirect rethrow
   }
 }
 

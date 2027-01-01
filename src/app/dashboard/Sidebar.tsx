@@ -9,6 +9,7 @@ const links = [
   { href: "/dashboard/notes", label: "Notes" },
   { href: "/dashboard/calendar", label: "Calendar" },
   { href: "/dashboard/tasks", label: "Tasks" },
+  { href: "/dashboard/profile", label: "My Profile" },
 ];
 
 export default function Sidebar() {

@@ -1,123 +1,188 @@
+
 "use client";
 
-import { useActionState } from "react";
+import { useState, useTransition } from "react";
 import Link from "next/link";
-import { loginAction } from "@/app/actions/auth.actions";
+import { loginAction, requestOtpAction } from "@/app/actions/auth.actions";
 
 export default function LoginPage() {
-  const [error, action, pending] = useActionState(loginAction, undefined);
+  const [step, setStep] = useState<"creds" | "otp">("creds");
+  const [identifier, setIdentifier] = useState("");
+  const [password, setPassword] = useState("");
+  const [otp, setOtp] = useState("");
+  const [masked, setMasked] = useState("");
+  const [error, setError] = useState("");
+  const [pending, start] = useTransition();
+
+  const sendOtp = () =>
+    start(async () => {
+      setError("");
+      const res = await requestOtpAction(identifier, password);
+
+      if ("error" in res) return setError(res.error as string);
+
+      setMasked(res.email as string);
+      setStep("otp");
+    });
+
+  const verify = () =>
+    start(async () => {
+      setError("");
+      const err = await loginAction(identifier, otp);
+      if (err) setError(err);
+    });
 
   return (
-    <main className="min-h-[100svh] flex items-center justify-center bg-gradient-to-br from-base-200 via-base-100 to-primary/10 px-4 py-8">
+    <main className="min-h-screen flex items-center justify-center bg-base-200/60 px-4 py-10">
       <div className="w-full max-w-md">
-
-        {/* Brand */}
-        <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-primary text-primary-content text-3xl font-bold shadow-lg mb-4">
-            M
-          </div>
-
-          <h1 className="text-3xl font-bold tracking-tight">
-            My<span className="text-primary">Diaries</span>
-          </h1>
-
-          <p className="text-base-content/60 mt-2 text-sm">
-            Your personal space for thoughts and notes.
-          </p>
-        </div>
-
-        {/* Login Card */}
         <form
-          action={action}
-          className="card bg-base-100 shadow-xl border border-base-300/50 rounded-3xl p-6 sm:p-8 space-y-5"
+          onSubmit={(e) => {
+            e.preventDefault();
+            step === "creds" ? sendOtp() : verify();
+          }}
+          className="rounded-2xl border border-base-300 bg-base-100 p-7 shadow-xl sm:p-9"
         >
-          <div>
-            <h2 className="text-2xl font-bold">Welcome Back!</h2>
-            <p className="text-sm text-base-content/60 mt-1">
-              Login to continue to your account.
-            </p>
+          {/* Header */}
+          <div className="mb-8">
+            <Link href="/" className="text-xl font-bold tracking-tight">
+              My<span className="text-primary">Diaries</span>
+            </Link>
+
+            <div className="mt-8 space-y-2">
+              <h1 className="text-3xl font-bold tracking-tight">
+                {step === "creds" ? "Welcome back" : "Verify your identity"}
+              </h1>
+
+              <p className="text-sm leading-6 text-base-content/60">
+                {step === "creds"
+                  ? "Sign in to continue to your personal diary."
+                  : `We've sent a 6-digit verification code to ${masked}`}
+              </p>
+            </div>
           </div>
 
-          {/* Username / Email */}
-          <div className="space-y-2">
-            <label htmlFor="identifier" className="text-sm font-semibold">
-              Username or Email
-            </label>
+          {/* Credentials */}
+          {step === "creds" ? (
+            <div className="space-y-5">
+              <div className="space-y-2">
+                <label className="text-sm font-medium" htmlFor="identifier">
+                  Username or Email
+                </label>
+                <input
+                  id="identifier"
+                  type="text"
+                  value={identifier}
+                  onChange={(e) => setIdentifier(e.target.value)}
+                  placeholder="Enter your username or email"
+                  className="input input-bordered h-12 w-full rounded-lg"
+                  required
+                  disabled={pending}
+                />
+              </div>
 
-            <input
-              id="identifier"
-              name="identifier"
-              type="text"
-              placeholder="Enter username or email"
-              autoComplete="username"
-              className="input input-bordered w-full h-12 rounded-xl focus:outline-primary"
-              required
-            />
-          </div>
+              <div className="space-y-2">
+                <label className="text-sm font-medium" htmlFor="password">
+                  Password
+                </label>
+                <input
+                  id="password"
+                  type="password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="Enter your password"
+                  className="input input-bordered h-12 w-full rounded-lg"
+                  required
+                  disabled={pending}
+                />
+              </div>
+            </div>
+          ) : (
+            /* OTP */
+            <div className="space-y-3">
+              <label className="text-sm font-medium" htmlFor="otp">
+                Verification code
+              </label>
 
-          {/* Password */}
-          <div className="space-y-2">
-            <label htmlFor="password" className="text-sm font-semibold">
-              Password
-            </label>
+              <input
+                id="otp"
+                type="text"
+                value={otp}
+                onChange={(e) =>
+                  setOtp(e.target.value.replace(/\D/g, "").slice(0, 6))
+                }
+                placeholder="000000"
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                autoFocus
+                className="input input-bordered h-14 w-full rounded-lg text-center text-2xl font-semibold tracking-[0.5em]"
+                required
+                disabled={pending}
+              />
 
-            <input
-              id="password"
-              name="password"
-              type="password"
-              placeholder="Enter your password"
-              autoComplete="current-password"
-              className="input input-bordered w-full h-12 rounded-xl focus:outline-primary"
-              required
-            />
-          </div>
-
-          {/* Error */}
-          {error && (
-            <div
-              role="alert"
-              aria-live="polite"
-              className="text-error text-sm bg-error/10 border border-error/20 rounded-xl px-4 py-3"
-            >
-              {error}
+              <p className="text-xs text-base-content/50">
+                Enter the 6-digit code sent to your email address.
+              </p>
             </div>
           )}
 
-          {/* Login Button */}
+          {/* Error */}
+          {error && (
+            <div className="mt-5 rounded-lg border border-error/20 bg-error/5 px-4 py-3">
+              <p className="text-sm text-error">{error}</p>
+            </div>
+          )}
+
+          {/* Submit */}
           <button
             type="submit"
-            disabled={pending}
-            className="btn btn-primary w-full h-12 min-h-12 rounded-xl text-base font-semibold shadow-md"
+            disabled={pending || (step === "otp" && otp.length !== 6)}
+            className="btn btn-primary mt-7 h-12 w-full rounded-lg text-sm font-semibold"
           >
             {pending ? (
               <>
-                <span className="loading loading-spinner loading-sm"></span>
-                Logging in...
+                <span className="loading loading-spinner loading-sm" />
+                Please wait...
               </>
+            ) : step === "creds" ? (
+              "Send verification code"
             ) : (
-              "Login to MyDiaries"
+              "Verify & Login"
             )}
           </button>
 
-          {/* Register */}
-          <div className="text-center text-sm pt-2">
-            <span className="text-base-content/60">
-              `Don't have an account?`
-            </span>{" "}
-            <Link
-              href="/register"
-              className="text-primary font-semibold hover:underline"
+          {/* Back */}
+          {step === "otp" && (
+            <button
+              type="button"
+              disabled={pending}
+              onClick={() => {
+                setStep("creds");
+                setOtp("");
+                setError("");
+              }}
+              className="btn btn-ghost mt-2 h-11 w-full rounded-lg"
             >
-              Create Account
-            </Link>
+              ← Back to login
+            </button>
+          )}
+
+          {/* Footer */}
+          <div className="mt-7 border-t border-base-300 pt-5 text-center">
+            <p className="text-sm text-base-content/60">
+              Don't have an account?{" "}
+              <Link
+                href="/register"
+                className="font-semibold text-primary hover:underline"
+              >
+                Create account
+              </Link>
+            </p>
           </div>
         </form>
 
-        {/* Footer */}
-        <p className="text-center text-xs text-base-content/40 mt-6">
-          © 2027 MyDiaries. All rights reserved.
+        <p className="mt-6 text-center text-xs text-base-content/40">
+          © {new Date().getFullYear()} MyDiaries. All rights reserved.
         </p>
-
       </div>
     </main>
   );
